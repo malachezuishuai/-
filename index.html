@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>安徽合格考 · 政史地趣味挑战</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1f2430; --sub:#6b7280;
+    --line:#e8ebf2; --brand:#5b6cff; --brand2:#8a63ff;
+    --ok:#1faa6b; --okbg:#e7f8ef; --no:#e5484d; --nobg:#fdecec;
+    --shadow:0 8px 30px rgba(40,50,90,.08);
+  }
+  html,body{ background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.6; }
+  .wrap{ max-width:680px; margin:0 auto; padding:16px 14px 60px; }
+
+  /* 顶部封面 */
+  .hero{ position:relative; overflow:hidden; border-radius:22px; padding:26px 22px;
+    background:linear-gradient(135deg,#5b6cff,#8a63ff 55%,#b06bff);
+    color:#fff; box-shadow:var(--shadow); }
+  .hero::after{ content:""; position:absolute; right:-40px; top:-40px; width:160px; height:160px;
+    background:rgba(255,255,255,.14); border-radius:50%; }
+  .hero::before{ content:""; position:absolute; left:-30px; bottom:-50px; width:130px; height:130px;
+    background:rgba(255,255,255,.10); border-radius:50%; }
+  .hero h1{ font-size:22px; letter-spacing:.5px; position:relative; z-index:1; }
+  .hero p{ margin-top:8px; font-size:13.5px; opacity:.92; position:relative; z-index:1; }
+  .chips{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; position:relative; z-index:1; }
+  .chip{ background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.35);
+    padding:4px 11px; border-radius:999px; font-size:12px; }
+
+  /* 进度 */
+  .bar{ display:flex; align-items:center; gap:10px; margin:18px 2px 12px; font-size:12.5px; color:var(--sub); }
+  .bar .track{ flex:1; height:8px; background:#e6e9f2; border-radius:999px; overflow:hidden; }
+  .bar .fill{ height:100%; width:0; border-radius:999px;
+    background:linear-gradient(90deg,#5b6cff,#8a63ff); transition:width .35s ease; }
+
+  /* 题目卡 */
+  .meta{ display:flex; align-items:center; gap:8px; margin:2px 2px 10px; }
+  .tag{ font-size:11.5px; padding:3px 10px; border-radius:999px; font-weight:600; }
+  .tag.政治{ background:#fff0e6; color:#e8590c; }
+  .tag.历史{ background:#e9f6ee; color:#1f8a4c; }
+  .tag.地理{ background:#e8f0ff; color:#2b57d6; }
+  .qno{ font-size:12.5px; color:var(--sub); }
+
+  .card{ background:var(--card); border-radius:18px; padding:18px 16px; box-shadow:var(--shadow);
+    animation:pop .35s ease; }
+  @keyframes pop{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;} }
+  .story{ font-size:12.5px; color:var(--sub); background:#f7f8fc; border-left:3px solid #d7ddf2;
+    padding:9px 12px; border-radius:8px; margin-bottom:12px; }
+  .q{ font-size:16.5px; font-weight:600; line-height:1.65; margin-bottom:14px; }
+
+  .opt{ display:flex; align-items:flex-start; gap:10px; border:1.5px solid var(--line);
+    border-radius:13px; padding:12px 13px; margin-bottom:10px; cursor:pointer;
+    transition:.18s; background:#fff; font-size:14.5px; }
+  .opt:active{ transform:scale(.99); }
+  .opt .k{ flex:none; width:24px; height:24px; border-radius:8px; background:#eef0f7; color:#5b6478;
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; }
+  .opt.pick{ border-color:var(--brand); background:#f2f3ff; }
+  .opt.pick .k{ background:var(--brand); color:#fff; }
+  .opt.right{ border-color:var(--ok); background:var(--okbg); }
+  .opt.right .k{ background:var(--ok); color:#fff; }
+  .opt.wrong{ border-color:var(--no); background:var(--nobg); }
+  .opt.wrong .k{ background:var(--no); color:#fff; }
+  .opt.disabled{ pointer-events:none; }
+
+  /* 解析 */
+  .explain{ margin-top:6px; border-radius:13px; padding:13px 14px; font-size:13.5px;
+    background:#f7f8fc; border:1px dashed #d7ddf2; animation:pop .3s ease; }
+  .explain b{ color:var(--brand); }
+  .explain .res{ font-weight:700; margin-bottom:4px; }
+  .explain .res.good{ color:var(--ok); }
+  .explain .res.bad{ color:var(--no); }
+
+  /* 按钮 */
+  .btns{ display:flex; gap:10px; margin-top:16px; }
+  button{ flex:1; border:none; border-radius:13px; padding:14px; font-size:15px; font-weight:600;
+    cursor:pointer; transition:.18s; font-family:inherit; }
+  button:active{ transform:scale(.98); }
+  .primary{ background:linear-gradient(135deg,#5b6cff,#8a63ff); color:#fff; box-shadow:0 6px 18px rgba(91,108,255,.35); }
+  .primary:disabled{ opacity:.45; box-shadow:none; cursor:not-allowed; }
+  .ghost{ background:#eef0f7; color:#5b6478; }
+
+  /* 结果页 */
+  .result{ text-align:center; background:var(--card); border-radius:20px; padding:30px 20px; box-shadow:var(--shadow);
+    animation:pop .4s ease; }
+  .score-ring{ width:150px; height:150px; margin:6px auto 12px; border-radius:50%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:conic-gradient(var(--brand) var(--deg,0deg), #eaeefb 0deg); position:relative; }
+  .score-ring::before{ content:""; position:absolute; inset:11px; background:#fff; border-radius:50%; }
+  .score-ring .num{ position:relative; font-size:38px; font-weight:800; line-height:1; }
+  .score-ring .txt{ position:relative; font-size:12px; color:var(--sub); margin-top:4px; }
+  .result h2{ font-size:20px; margin:6px 0 4px; }
+  .result .sub{ color:var(--sub); font-size:13.5px; margin-bottom:18px; }
+  .wrong-list{ text-align:left; margin:16px 0; }
+  .wrong-list .item{ background:#f7f8fc; border-radius:11px; padding:11px 13px; margin-bottom:8px; font-size:13px; }
+  .wrong-list .item b{ color:var(--no); }
+  .share{ background:#f2f3ff; border-radius:12px; padding:12px 14px; font-size:12.5px; color:#5b6478;
+    margin-top:14px; text-align:left; }
+
+  .foot{ text-align:center; color:#a2a8b8; font-size:11.5px; margin-top:22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 封面 / 设置页 -->
+  <div id="cover">
+    <div class="hero">
+      <h1>📚 安徽合格考 · 政史地趣味挑战</h1>
+      <p>从真题里挑了 13 道「看着怪、其实超爱考」的题，点选项就能答，答完立刻看解析。带同学一起过一遍👇</p>
+      <div class="chips">
+        <span class="chip">✏️ 13 道精选题</span>
+        <span class="chip">⚡ 即时判分</span>
+        <span class="chip">💡 附赠解析</span>
+        <span class="chip">🏆 战绩榜单</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="q" style="font-size:15px">先起个名字，好上排行榜</div>
+      <input id="nick" maxlength="12" placeholder="比如：三班小周"
+        style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;outline:none;font-family:inherit">
+      <div id="nickTip" style="display:none;color:var(--no);font-size:12.5px;margin-top:6px">⚠️ 先填个名字才能开始哦～</div>
+
+      <div class="q" style="font-size:15px;margin-top:16px">选个专场</div>
+      <select id="subSel"
+        style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;outline:none;font-family:inherit;background:#fff">
+        <option value="全部">全部 13 题（综合挑战）</option>
+        <option value="政治">政治专场（3 题）</option>
+        <option value="历史">历史专场（4 题）</option>
+        <option value="地理">地理专场（6 题）</option>
+      </select>
+
+      <div class="btns" style="margin-top:16px">
+        <button class="primary" onclick="startQuiz()" style="flex:1">开始挑战 🚀</button>
+      </div>
+      <div style="font-size:12px;color:var(--sub);margin-top:10px;text-align:center">
+        题目顺序每次随机打乱 · 可以翻回上一题改答案
+      </div>
+    </div>
+
+    <div id="rankPreview"></div>
+  </div>
+
+  <!-- 进度 -->
+  <div class="bar" id="bar" style="display:none">
+    <span id="ptext">第 1 / 13 题</span>
+    <div class="track"><div class="fill" id="pfill"></div></div>
+  </div>
+
+  <!-- 题目区 -->
+  <div id="quiz"></div>
+
+  <div class="foot">题目源自安徽学业水平合格考真题改编 · 仅供复习自用</div>
+</div>
+
+<script>
+/* ============ 题库：想加题/改题，只动这里 ============ */
+const BANK = [
+  {
+    sub:"政治", no:1,
+    q:"下列对应关系正确的是？",
+    story:"从《乌托邦》到《共产党宣言》，再到十月革命和中国特色社会主义，回看社会主义 500 多年发展轨迹。",
+    opts:[
+      "①③", "①④", "②③", "②④"
+    ],
+    lines:[
+      "①《乌托邦》——早期空想社会主义代表作",
+      "②《共产党宣言》——社会主义从理论到实践的伟大尝试",
+      "③十月革命的胜利——社会主义从一国实践到多国实践的跨越",
+      "④中国特色社会主义——科学社会主义在中国的成功实践与发展"
+    ],
+    ans:1,
+    exp:"《共产党宣言》标志科学社会主义<b>诞生</b>（还是理论），巴黎公社才是从理论到实践的首次尝试，故②错；十月革命是<b>理论到实践</b>的跨越，二战后才是<b>一国到多国</b>，故③错。①④正确。"
+  },
+  {
+    sub:"政治", no:2,
+    q:"社会主义制度确立后，我国面临的崭新历史课题是？",
+    story:"社会主义制度确立后，我国开始了社会主义建设的艰辛探索。",
+    opts:[
+      "实现什么样的发展、怎样发展",
+      "建设什么样的党、怎样建设党",
+      "如何建设、巩固和发展社会主义",
+      "如何坚持和发展中国特色社会主义"
+    ],
+    ans:2,
+    exp:"关键词对应要背死：制度确立后→<b>如何建设、巩固和发展社会主义</b>。A 是科学发展观主题，B 是三个代表主题，D 是改革开放后的主题。"
+  },
+  {
+    sub:"历史", no:3,
+    q:"20 世纪初至 70 年代英国校餐制度演变的特点不包括？",
+    story:"1908 年《教育（苏格兰）法》授权地方提供校餐；20 世纪 20—30 年代校餐从干饭扩展到牛奶和营养添加物。",
+    opts:[
+      "通过立法逐步推进",
+      "政府主导、地方部门助力",
+      "覆盖范围扩大、餐食日益丰富",
+      "完全由慈善机构自发承担"
+    ],
+    ans:3,
+    exp:"材料型题抓关键词：出现《法案》→<b>立法推进</b>；教育部门负责→<b>政府主导</b>；从干饭到牛奶→<b>内容丰富</b>。D 与材料完全相反，是典型的'反向排除'选项。"
+  },
+  {
+    sub:"历史", no:4,
+    q:"从中国近现代外交历程中，能得出的启示不包括？",
+    story:"从晚清朝贡体系崩溃，到新中国打破西方孤立封锁，中国外交从被动走向主动。",
+    opts:[
+      "综合国力是外交的重要保障",
+      "外交应捍卫国家独立和主权",
+      "国家实力弱时也应一味妥协退让",
+      "外交要维护世界和平与发展"
+    ],
+    ans:2,
+    exp:"外交启示类大题的万能要点：<b>党的领导、综合国力、形势变化、国家主权、世界和平</b>。C 明显违背史实与价值观，属于送分排除项。"
+  },
+  {
+    sub:"地理", no:5,
+    q:"古人'放火作煴，免于霜矣'，其原理是？",
+    story:"古人记载，霜冻来临前在田间'放火作煴'（燃烧生烟），以'免于霜矣'。",
+    opts:[
+      "增强了大气逆辐射，起保温作用",
+      "削弱了太阳辐射，降低地温",
+      "增加了地面的长波辐射散失",
+      "直接提高了空气中的氧含量"
+    ],
+    ans:0,
+    exp:"烟雾和热量使近地面大气吸收更多地面长波辐射，<b>大气逆辐射增强</b>，把热量还给地面，起到保温防冻效果。这是'大气受热过程'经典生活案例。"
+  },
+  {
+    sub:"地理", no:6,
+    q:"安徽省淮河以南的天然森林植被是？",
+    story:"安徽省天然森林植被以淮河为界，南北差异明显。",
+    opts:[
+      "亚热带常绿阔叶林",
+      "热带雨林",
+      "亚寒带针叶林",
+      "温带落叶阔叶林"
+    ],
+    ans:0,
+    exp:"淮河是我国重要地理分界线：<b>以南亚热带常绿阔叶林，以北温带落叶阔叶林</b>。记口诀——'淮河南常绿，淮河北落叶'。"
+  },
+  {
+    sub:"地理", no:7,
+    q:"荷兰自然人口负增长，总量却仍增长，原因是？",
+    story:"2022 年至 2024 年上半年，荷兰死亡人数超过出生人数，但人口总量依然保持增长。",
+    opts:[
+      "出生人数大幅增多",
+      "人口迁入大于迁出",
+      "死亡人数持续减少",
+      "人口迁出大于迁入"
+    ],
+    ans:1,
+    exp:"人口变化=自然增长+机械增长。自然增长为负、总量还涨，只能是<b>机械增长为正</b>，即迁入大于迁出。做人口题先分清这两条线。"
+  },
+  {
+    sub:"政治", no:8,
+    q:"我国的根本政治制度是？",
+    story:"合格考政治的高频送分题，但每年都有人跟'基本政治制度'搞混。",
+    opts:[
+      "人民代表大会制度",
+      "中国共产党领导的多党合作和政治协商制度",
+      "民族区域自治制度",
+      "基层群众自治制度"
+    ],
+    ans:0,
+    exp:"只有一个<b>根本</b>政治制度：人民代表大会制度。其余三项（政协、民族区域自治、基层群众自治）都属于<b>基本</b>政治制度。看到'根本'就选人大。"
+  },
+  {
+    sub:"政治", no:9,
+    q:"市场在资源配置中起什么作用？",
+    story:"从'基础性作用'到'决定性作用'，一字之差是常考陷阱。",
+    opts:[
+      "辅助性作用",
+      "决定性作用",
+      "主导性作用",
+      "补充性作用"
+    ],
+    ans:1,
+    exp:"十八届三中全会明确：使市场在资源配置中起<b>决定性作用</b>，更好发挥政府作用。注意不是'基础性'（旧表述），也不是'主导性'。"
+  },
+  {
+    sub:"历史", no:10,
+    q:"我国历史上第一个统一的多民族封建国家是？",
+    story:"朝代顺序是合格考历史的地基，送分题千万别丢。",
+    opts:[
+      "夏朝", "商朝", "秦朝", "汉朝"
+    ],
+    ans:2,
+    exp:"公元前 221 年<b>秦</b>灭六国，建立我国历史上第一个统一的多民族封建国家。夏是第一个王朝但非封建统一国家，汉是继承并巩固了秦的统一格局。"
+  },
+  {
+    sub:"历史", no:11,
+    q:"标志中国完全沦为半殖民地半封建社会的不平等条约是？",
+    story:"四个条约，四个台阶，问的是'完全沦为'那一步。",
+    opts:[
+      "《南京条约》",
+      "《北京条约》",
+      "《马关条约》",
+      "《辛丑条约》"
+    ],
+    ans:3,
+    exp:"记四级台阶：《南京条约》<b>开始</b>沦为→《马关条约》大大加深→《辛丑条约》<b>完全</b>沦为半殖民地半封建社会。看到'完全'就选辛丑。"
+  },
+  {
+    sub:"地理", no:12,
+    q:"地球自转产生的地理现象是？",
+    story:"自转和公转的现象最爱混着考，一句话分清。",
+    opts:[
+      "昼夜交替",
+      "四季更替",
+      "五带的划分",
+      "昼夜长短的变化"
+    ],
+    ans:0,
+    exp:"<b>自转</b>→昼夜交替、地方时差异、物体水平运动偏转；<b>公转</b>→四季更替、五带划分、昼夜长短变化。口诀：'自转管日夜，公转管四季'。"
+  },
+  {
+    sub:"地理", no:13,
+    q:"近地面大气最主要的直接热源是？",
+    story:"接上一道'放火作煴'，这道考的是同一节的核心概念。",
+    opts:[
+      "太阳辐射",
+      "地面辐射",
+      "大气逆辐射",
+      "地球内部热能"
+    ],
+    ans:1,
+    exp:"太阳辐射是<b>根本</b>热源，但近地面大气对太阳短波辐射吸收很少，主要靠吸收<b>地面长波辐射</b>增温，所以直接热源是地面辐射。'根本'与'直接'要分清。"
+  }
+];
+/* ============ 题库结束 ============ */
+
+/* ============ 状态 ============ */
+const RK = 'ahgkk_rank_v2';
+let pool = BANK.slice();      // 当前筛选题目
+let cur = 0, right = 0, answered = false;
+let startTime = 0;
+const wrongBook = [];
+const picked = [];            // 记录每题选项，支持回看
+
+const quizEl = document.getElementById('quiz');
+const ptext  = document.getElementById('ptext');
+const pfill  = document.getElementById('pfill');
+
+/* ---------- 排行榜读写（localStorage，同一设备/浏览器内累计） ---------- */
+function getRank(){
+  try{ return JSON.parse(localStorage.getItem(RK)) || []; }catch(e){ return []; }
+}
+function setRank(a){ try{ localStorage.setItem(RK, JSON.stringify(a.slice(0,50))); }catch(e){} }
+
+/* ---------- 科目筛选 ---------- */
+function startQuiz(){
+  const name = (document.getElementById('nick').value || '').trim().slice(0,12);
+  if(!name){ document.getElementById('nickTip').style.display='block'; return; }
+  sessionStorage.setItem('nick', name);
+
+  const sel = document.getElementById('subSel').value;
+  pool = (sel==='全部') ? BANK.slice() : BANK.filter(d=>d.sub===sel);
+  // 兜底：万一筛选结果为空，退回全部题目，避免白屏
+  if(!pool.length) pool = BANK.slice();
+  // 随机打乱，每次顺序不同，复习更有新鲜感
+  pool.sort(()=>Math.random()-0.5);
+
+  cur=0; right=0; answered=false; wrongBook.length=0; picked.length=0;
+  startTime = Date.now();
+  document.getElementById('cover').style.display='none';
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- 渲染题目 ---------- */
+function render(){
+  answered = false;
+  if(cur >= pool.length){ showResult(); return; }
+  const d = pool[cur];
+  ptext.textContent = `第 ${cur+1} / ${pool.length} 题`;
+  pfill.style.width = ((cur)/pool.length*100) + '%';
+
+  const storyHTML = d.story ? `<div class="story">${d.story}</div>` : '';
+  const linesHTML = d.lines ? `<div class="story">${d.lines.join('<br>')}</div>` : '';
+
+  // 若这题之前答过，恢复状态（可以回看自己的选择）
+  const prev = picked[cur];
+
+  const opts = d.opts.map((t,i)=>
+    `<div class="opt" data-i="${i}">
+       <div class="k">${'ABCD'[i]}</div><div>${t}</div>
+     </div>`).join('');
+
+  quizEl.innerHTML = `
+    <div class="meta">
+      <span class="tag ${d.sub}">${d.sub}</span>
+      <span class="qno">${d.sub} · 第 ${d.no} 题</span>
+    </div>
+    <div class="card">
+      ${storyHTML}
+      ${linesHTML}
+      <div class="q">${d.q}</div>
+      <div id="opts">${opts}</div>
+      <div id="after"></div>
+      <div class="btns">
+        <button class="ghost" id="prevBtn" ${cur===0?'disabled style="opacity:.4"':''}>上一题</button>
+        <button class="primary" id="nextBtn" ${prev!==undefined?'':'disabled'}>${cur===pool.length-1?'看成绩 🎉':'下一题'}</button>
+      </div>
+    </div>`;
+
+  document.querySelectorAll('.opt').forEach(el=>{
+    el.onclick = ()=> pick(+el.dataset.i);
+  });
+  document.getElementById('prevBtn').onclick = ()=>{ if(cur>0){cur--;render();} };
+  document.getElementById('nextBtn').onclick = next;
+
+  if(prev!==undefined) paint(prev, prev===d.ans);
+}
+
+/* ---------- 选项反馈 ---------- */
+function paint(i, good){
+  const d = pool[cur];
+  document.querySelectorAll('.opt').forEach(el=>{
+    el.classList.add('disabled');
+    const k = +el.dataset.i;
+    if(k===d.ans) el.classList.add('right');
+    if(k===i && i!==d.ans) el.classList.add('wrong');
+  });
+  document.getElementById('after').innerHTML = `
+    <div class="explain">
+      <div class="res ${good?'good':'bad'}">${good?'✅ 答对啦！':'❌ 答错了，正确答案：'+ 'ABCD'[d.ans]}</div>
+      💡 <b>解析：</b>${d.exp}
+    </div>`;
+}
+
+function pick(i){
+  if(answered) return;
+  answered = true;
+  const d = pool[cur];
+  const good = (i===d.ans);
+  picked[cur] = i;
+  if(good) right++; else if(!wrongBook.includes(d)) wrongBook.push(d);
+  paint(i, good);
+  const nb = document.getElementById('nextBtn');
+  nb.disabled = false;
+  nb.textContent = (cur===pool.length-1) ? '看成绩 🎉' : '下一题';
+  pfill.style.width = ((cur+1)/pool.length*100) + '%';
+}
+
+function next(){
+  if(cur < pool.length-1){ cur++; render(); }
+  else { showResult(); }
+}
+
+/* ---------- 成绩 + 排行榜 ---------- */
+function showResult(){
+  const rate = Math.round(right/pool.length*100);
+  const deg = rate*3.6;
+  const secs = Math.round((Date.now()-startTime)/1000);
+  const mm = String(Math.floor(secs/60)).padStart(1,'0');
+  const ss = String(secs%60).padStart(2,'0');
+  const nick = sessionStorage.getItem('nick') || '匿名同学';
+  const scope = document.getElementById('subSel').value;
+
+  // 写入排行榜
+  let rank = getRank();
+  rank.push({n:nick, s:rate, r:right, t:pool.length, sc:scope, d:Date.now()});
+  rank.sort((a,b)=> b.s-a.s || a.d-b.d);
+  setRank(rank);
+  const myPos = rank.findIndex(x=> x.n===nick && x.s===rate && x.sc===scope) + 1;
+
+  const wrongHTML = wrongBook.length
+    ? `<div class="wrong-list"><div style="font-size:13px;color:var(--sub);margin-bottom:8px">📌 这些题再回顾一下：</div>` +
+      wrongBook.map(d=>`<div class="item"><b>[${d.sub}]</b> ${d.q} → 正确答案 <b>${'ABCD'[d.ans]}</b></div>`).join('') + `</div>`
+    : `<div style="color:var(--ok);font-weight:600;margin:10px 0">🎉 全对！合格考稳了，快去带动同学~</div>`;
+
+  const boardHTML = `<div class="wrong-list" style="border-color:#e6e0ff;background:#faf8ff">
+      <div style="font-size:13px;color:var(--sub);margin-bottom:8px">
+        🏆 本设备战绩榜 ${myPos?`· 你本次第 <b style="color:#8a63ff">${myPos}</b> 名`:''}
+      </div>
+      ${rank.slice(0,10).map((x,i)=>{
+        const me = (x.n===nick && x.s===rate && x.sc===scope);
+        return `<div class="item" style="${me?'background:#f2eeff;border-radius:8px;padding:6px 8px':''}">
+          ${i+1}. ${me?'👉 ':''}<b>${x.n}</b> · ${x.s}分（${x.r}/${x.t}）· ${x.sc}
+        </div>`;}).join('')}
+      <div style="font-size:11.5px;color:#9aa2b1;margin-top:6px">榜单存于本机浏览器，同一手机/电脑上累计；换设备不影响。</div>
+    </div>`;
+
+  quizEl.innerHTML = `
+    <div class="result">
+      <div class="score-ring" style="--deg:${deg}deg">
+        <div class="num">${rate}</div>
+        <div class="txt">得分</div>
+      </div>
+      <h2>${rate>=85?'太强了 👑':rate>=60?'不错哦，继续冲 💪':'再来一遍会更稳 🔁'}</h2>
+      <div class="sub">答对 ${right} / ${pool.length} 题 · 正确率 ${rate}% · 用时 ${mm}分${ss}秒</div>
+      ${wrongHTML}
+      ${boardHTML}
+      <div class="btns">
+        <button class="ghost" id="again">再来一轮</button>
+        <button class="primary" onclick="share()">转发给同学 📤</button>
+      </div>
+      <div class="share" id="shareBox" style="display:none"></div>
+    </div>`;
+  document.getElementById('again').onclick = ()=>{ document.getElementById('cover').style.display='block'; quizEl.innerHTML=''; window.scrollTo({top:0}); };
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function share(){
+  const box = document.getElementById('shareBox');
+  const rate = Math.round(right/pool.length*100);
+  box.style.display = 'block';
+  box.innerHTML = `📣 <b>复制这段发动态/班级群：</b><br><br>
+    「刚刷完安徽合格考政史地趣味挑战，${document.getElementById('subSel').value}专场 ${pool.length} 道题，我拿了 ${rate} 分！都是那种看着怪、其实超爱考的题，点链接来比比谁分高👇」<br><br>
+    <span style="color:#8a63ff">（把本页链接粘到这里即可）</span>`;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(`安徽合格考政史地趣味挑战｜${document.getElementById('subSel').value}专场我拿了 ${rate} 分，来挑战我！`).catch(()=>{});
+  }
+}
+
+/* ---------- 回车快捷开始 ---------- */
+document.getElementById('nick').addEventListener('keydown', e=>{ if(e.key==='Enter') startQuiz(); });
+(function(){
+  let rank=[];
+  try{ rank=JSON.parse(localStorage.getItem(RK))||[]; }catch(e){}
+  if(rank.length){
+    const best=rank.reduce((a,b)=>b.s>a.s?b:a);
+    document.getElementById('rankPreview').innerHTML =
+      `<div class="card" style="box-shadow:none;border:1px solid var(--line)">
+        <div style="font-size:13px;color:var(--sub)">🏆 本机最高分</div>
+        <div style="font-size:15px;margin-top:4px"><b>${best.n}</b> · ${best.s}分（${best.r}/${best.t}）· ${best.sc}</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:4px">累计 ${rank.length} 次挑战，超过它就登顶！</div>
+      </div>`;
+  }
+})();
+</script>
+</body>
+</html>
